@@ -1,0 +1,4 @@
+#!/bin/sh
+# pygame prendrait le nom du fichier AppImage : le bureau ne retrouverait pas l'icône.
+export SDL_VIDEO_X11_WMCLASS=civilisations SDL_VIDEO_WAYLAND_WMCLASS=civilisations
+exec "$(dirname "$(readlink -f "$0")")/usr/lib/civilisations/civilisations" "$@"
