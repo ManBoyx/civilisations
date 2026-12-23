@@ -92,10 +92,10 @@ jobs:
           if grep -q Traceback "preuves/$nom.txt"; then echo "::error::$nom a planté"; exit 1; fi
           FIN
           cd "$GITHUB_WORKSPACE"
-          for f in sortie/*; do
-            nom=binaire; case "$f" in *.AppImage) nom=appimage;; esac
-            xvfb-run -a -s "-screen 0 1920x1080x24" bash essai.sh "./$f" "$nom"
-          done
+          b="./sortie/Civilisations-$VERSION-linux-x86_64"
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash essai.sh "$b" binaire
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash essai.sh "$b.AppImage" appimage
+          xvfb-run -a -s "-screen 0 1366x768x24" bash essai.sh "$b.AppImage" petit-ecran
 
       - name: Essayer le binaire sur d'autres distributions
         run: |
@@ -151,23 +151,37 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force preuves | Out-Null
-          $exe = Resolve-Path "sortie/Civilisations-$env:VERSION-windows-x64.exe"
-          $p = Start-Process $exe -PassThru
-          Start-Sleep 25
-          if ($p.HasExited) { throw "Le jeu s'est arrêté avant 25 secondes (code $($p.ExitCode))" }
-          $jeu = Get-Process | Where-Object { $_.Path -eq $exe.Path -and $_.MainWindowTitle }
-          $jeu | Format-Table Id, Responding, MainWindowTitle
+          $exe = (Resolve-Path "sortie/Civilisations-$env:VERSION-windows-x64.exe").Path
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-          $ecran = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          "Écran : $($ecran.Width)x$($ecran.Height)"
-          $image = New-Object System.Drawing.Bitmap $ecran.Width, $ecran.Height
-          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
-          $image.Save("$PWD/preuves/fenetre.png")
-          if (-not ($jeu.MainWindowTitle -like 'Trois Civilisations*')) { throw "Pas de fenêtre du jeu (une erreur PyInstaller s'afficherait ici)" }
-          if (-not $jeu.Responding) { throw "La fenêtre du jeu ne répond pas" }
-          $jeu.CloseMainWindow() | Out-Null
-          if (-not $p.WaitForExit(15000)) { throw "Le jeu ne se ferme pas" }
-          if ($p.ExitCode) { throw "Le jeu s'est fermé avec le code $($p.ExitCode)" }
+          Add-Type -Namespace Essai -Name Win -MemberDefinition @'
+          [DllImport("shcore.dll")] public static extern int GetProcessDpiAwareness(System.IntPtr p, out int v);
+          [DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr h, int[] r);
+          '@
+          function Essayer($nom) {
+            $p = Start-Process $exe -PassThru
+            Start-Sleep 25
+            if ($p.HasExited) { throw "Le jeu s'est arrêté avant 25 secondes (code $($p.ExitCode))" }
+            $jeu = Get-Process | Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle }
+            $taille = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $image = New-Object System.Drawing.Bitmap $taille.Width, $taille.Height
+            [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+            $image.Save("$PWD/preuves/$nom.png")
+            # Une erreur de démarrage PyInstaller ouvre une boîte de dialogue : le titre le montre.
+            if (-not ($jeu.MainWindowTitle -like 'Trois Civilisations*')) { throw "Pas de fenêtre du jeu : $($jeu.MainWindowTitle)" }
+            if (-not $jeu.Responding) { throw "La fenêtre du jeu ne répond pas" }
+            $ppp = -1; [Essai.Win]::GetProcessDpiAwareness($jeu.Handle, [ref]$ppp) | Out-Null
+            $r = New-Object int[] 4; [Essai.Win]::GetWindowRect($jeu.MainWindowHandle, $r) | Out-Null
+            "$nom : écran $($taille.Width)x$($taille.Height), fenêtre $($r -join ','), prise en compte du zoom Windows : $ppp (2 attendu)"
+            if ($r[0] -lt -20 -or $r[1] -lt 0) { throw "La fenêtre dépasse de l'écran" }
+            if ($ppp -ne 2) { throw "Le zoom de Windows n'est pas pris en compte" }
+            $jeu.CloseMainWindow() | Out-Null
+            if (-not $p.WaitForExit(15000)) { throw "Le jeu ne se ferme pas" }
+            if ($p.ExitCode) { throw "Le jeu s'est fermé avec le code $($p.ExitCode)" }
+          }
+          Essayer 'petit-ecran'
+          powershell -NoProfile -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force" | Out-Null
+          Start-Sleep 5
+          Essayer 'grand-ecran'
 
       - name: Rendu d'une image sans fenêtre
         env:

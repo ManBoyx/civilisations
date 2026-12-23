@@ -69,8 +69,12 @@ class Slider:
 
 class UI:
     def __init__(self):
+        os.environ.setdefault('SDL_WINDOWS_DPI_AWARENESS', 'permonitorv2')   # sinon Windows agrandit la fenêtre à 125 % ou 150 %
         pygame.init()
         flags = pygame.SCALED | pygame.RESIZABLE
+        dw, dh = pygame.display.get_desktop_sizes()[0]
+        if dw < WIN_W or dh < WIN_H:   # la fenêtre dépasserait de l'écran, sa barre de titre avec
+            flags |= pygame.FULLSCREEN
         self.scr = pygame.display.set_mode((WIN_W, WIN_H), flags)
         pygame.display.set_caption('Trois Civilisations — du Moyen-Âge à nos jours')
         name = pygame.font.match_font('dejavusans,liberationsans,arial') or None

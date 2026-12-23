@@ -15,6 +15,8 @@ Rien d'autre à installer : prenez le fichier de votre système sur la [page des
 
 Windows peut afficher « éditeur inconnu », car le programme n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ». Sous Linux, il faut la glibc 2.35 ou plus récente (Ubuntu 22.04, Debian 12 et suivantes). `SHA256SUMS` permet de vérifier les fichiers.
 
+Sur un écran plus petit que 1700×960, le jeu démarre en plein écran.
+
 ## Lancer depuis le code source
 ```bash
 python3 -m venv .venv
@@ -58,6 +60,8 @@ Nothing else to install: get the file for your system from the [releases page](h
 | Linux, without AppImage | `Civilisations-1.0.0-linux-x86_64` | `chmod +x Civilisations-1.0.0-linux-x86_64`, then `./Civilisations-1.0.0-linux-x86_64` |
 
 Windows may show "unknown publisher" because the program is not signed: "More info", then "Run anyway". Linux needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later). `SHA256SUMS` lets you check the files.
+
+On a screen smaller than 1700×960, the game starts in fullscreen.
 
 ## Run from source
 ```bash
