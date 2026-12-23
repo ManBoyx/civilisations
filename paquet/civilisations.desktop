@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Civilisations
+GenericName=Bac à sable divin
+GenericName[en]=God-game sandbox
+Comment=Trois civilisations, du Moyen-Âge à nos jours
+Comment[en]=Three civilizations, from the Middle Ages to the present day
+Exec=civilisations
+Icon=civilisations
+Terminal=false
+Categories=Game;Simulation;
+StartupWMClass=civilisations

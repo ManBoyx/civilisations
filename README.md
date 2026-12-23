@@ -4,7 +4,18 @@
 
 Bac à sable divin en temps réel (pygame) : trois civilisations évoluent du Moyen-Âge à nos jours (année finale 2026) sur une carte de 240×150 cases, avec ères, technologies, gouvernements, saisons, météo, catastrophes, armées et individus dotés d'une IA propre.
 
-## Lancer
+## Téléchargement
+Rien d'autre à installer : prenez le fichier de votre système sur la [page des versions](https://github.com/ManBoyx/civilisations/releases/latest).
+
+| Système | Fichier | Lancer |
+|---|---|---|
+| Windows 10 / 11 (64 bits) | `Civilisations-1.0.0-windows-x64.exe` | double-clic |
+| Linux (x86_64) | `Civilisations-1.0.0-linux-x86_64.AppImage` | `chmod +x Civilisations-1.0.0-linux-x86_64.AppImage`, puis double-clic |
+| Linux, sans AppImage | `Civilisations-1.0.0-linux-x86_64` | `chmod +x Civilisations-1.0.0-linux-x86_64`, puis `./Civilisations-1.0.0-linux-x86_64` |
+
+Windows peut afficher « éditeur inconnu », car le programme n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ». Sous Linux, il faut la glibc 2.35 ou plus récente (Ubuntu 22.04, Debian 12 et suivantes). `SHA256SUMS` permet de vérifier les fichiers.
+
+## Lancer depuis le code source
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -37,7 +48,18 @@ Fichiers : `sim.py` (moteur de simulation), `gfx.py` (rendu), `main.py` (interfa
 
 A real-time god-game sandbox (pygame): three civilizations evolve from the Middle Ages to the present day (end year 2026) on a 240×150 tile map, with eras, technologies, governments, seasons, weather, disasters, armies and individuals driven by their own AI.
 
-## Run
+## Download
+Nothing else to install: get the file for your system from the [releases page](https://github.com/ManBoyx/civilisations/releases/latest).
+
+| System | File | Run |
+|---|---|---|
+| Windows 10 / 11 (64-bit) | `Civilisations-1.0.0-windows-x64.exe` | double-click |
+| Linux (x86_64) | `Civilisations-1.0.0-linux-x86_64.AppImage` | `chmod +x Civilisations-1.0.0-linux-x86_64.AppImage`, then double-click |
+| Linux, without AppImage | `Civilisations-1.0.0-linux-x86_64` | `chmod +x Civilisations-1.0.0-linux-x86_64`, then `./Civilisations-1.0.0-linux-x86_64` |
+
+Windows may show "unknown publisher" because the program is not signed: "More info", then "Run anyway". Linux needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later). `SHA256SUMS` lets you check the files.
+
+## Run from source
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
