@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt "pyinstaller==$PYINSTALLER"
           sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends xvfb x11-utils imagemagick desktop-file-utils fonts-dejavu-core
+          sudo apt-get install -yq --no-install-recommends xvfb openbox x11-utils imagemagick desktop-file-utils fonts-dejavu-core
 
       - name: Fabriquer le binaire autonome
         run: |
@@ -77,6 +77,8 @@ jobs:
           cat > essai.sh <<'FIN'
           set -eu
           fichier=$1; nom=$2
+          openbox > /dev/null 2>&1 &   # sans gestionnaire de fenêtres, pas de vrai plein écran
+          sleep 2
           "$fichier" > "preuves/$nom.txt" 2>&1 &
           pid=$!
           sleep 20
